@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profiles Management</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <div class="navbar-brand">
+                <div style="width: 40px; height: 40px; background-color: var(--color-gray-300); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--color-gray-600);">LOGO</div>
+            </div>
+            <ul class="navbar-menu">
+                <li><a href="#" class="navbar-link active" data-page="users">Users</a></li>
+                <li><a href="#" class="navbar-link" data-page="add-user">Add User</a></li>
+                <li><a href="#" class="navbar-link" data-page="profile">My Profile</a></li>
+            </ul>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <button style="background: none; border: none; cursor: pointer; padding: 8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <path d="M12 16v-4"></path>
+                        <path d="M12 8h.01"></path>
+                    </svg>
+                </button>
+                <button style="background: none; border: none; cursor: pointer; padding: 8px;">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                </button>
+                <button style="background: none; border: none; cursor: pointer; padding: 4px;">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--color-primary-blue); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; font-size: 14px;">M</div>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Users Page -->
+        <div id="users-page" class="page-view active">
+            <div class="page-header">
+                <h1 class="page-title">Users</h1>
+                <button class="btn btn-primary" onclick="navigateTo('add-user')">
+                    <span>➕</span> Add New User
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" class="search-input" id="search-input" placeholder="Search users by name, email, or role...">
+                </div>
+
+                <div id="loading-state" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                </div>
+
+                <div id="users-table-container" class="table-container">
+                    <table class="user-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th>Phone</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody">
+                            <!-- Users will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="empty-state" class="empty-state" style="display: none;">
+                    <div class="empty-state-icon">👥</div>
+                    <h3 class="empty-state-title">No users found</h3>
+                    <p class="empty-state-text">Start by adding your first user</p>
+                    <button class="btn btn-primary" onclick="navigateTo('add-user')">Add New User</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add User Page -->
+        <div id="add-user-page" class="page-view">
+            <div class="page-header">
+                <h1 class="page-title">Add New User</h1>
+            </div>
+
+            <div class="card">
+                <div id="form-message"></div>
+                <form id="add-user-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="firstName">First Name *</label>
+                            <input type="text" class="form-input" id="firstName" placeholder="e.g. John" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="lastName">Last Name *</label>
+                            <input type="text" class="form-input" id="lastName" placeholder="e.g. Doe" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="email">Email *</label>
+                        <input type="email" class="form-input" id="email" placeholder="e.g. somebody@mail.com" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="phone">Phone *</label>
+                            <input type="tel" class="form-input" id="phone" placeholder="+91 1234567890" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="role">Role *</label>
+                            <select class="form-select" id="role" required>
+                                <option value="">Select Role</option>
+                                <option value="Admin">Admin</option>
+                                <option value="Manager">Manager</option>
+                                <option value="Developer">Developer</option>
+                                <option value="Designer">Designer</option>
+                                <option value="User">User</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="status">Status *</label>
+                        <select class="form-select" id="status" required>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="address">Address</label>
+                        <textarea class="form-textarea" id="address" placeholder="Enter address"></textarea>
+                    </div>
+
+                    <div class="modal-footer" style="border-top: none; padding: 0; margin-top: 24px;">
+                        <button type="button" class="btn btn-secondary" onclick="navigateTo('users')">Cancel</button>
+                        <button type="submit" class="btn btn-success">Add User</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- My Profile Page -->
+        <div id="profile-page" class="page-view">
+            <div class="card" style="max-width: 900px; margin: 0 auto;">
+                <!-- Profile Header Section -->
+                <div style="display: flex; align-items: center; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--color-border);">
+                    <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #E8EAFE 0%, #D4DCFF 100%); display: flex; align-items: center; justify-content: center;">
+                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#5B7FFF" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </div>
+                    <div style="flex: 1;">
+                        <h2 id="profile-name" style="font-size: 24px; font-weight: 700; color: var(--color-gray-800); margin-bottom: 4px;">Dave Richards</h2>
+                        <p style="color: var(--color-gray-600); display: flex; align-items: center; gap: 4px; margin-bottom: 4px;">
+                            <span id="profile-email">dave@mail.com</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                        </p>
+                        <p id="profile-phone" style="color: var(--color-gray-600);">+91 8332883854</p>
+                    </div>
+                </div>
+
+                <!-- Tabs Navigation -->
+                <div class="profile-tabs" style="display: flex; gap: 32px; margin-top: 24px; border-bottom: 2px solid var(--color-gray-100);">
+                    <button class="profile-tab active" data-tab="basic-info" style="background: none; border: none; padding: 12px 4px; font-size: 14px; font-weight: 600; color: var(--color-gray-600); cursor: pointer; position: relative; border-bottom: 3px solid transparent; transition: all 0.2s;">
+                        Basic Info
+                    </button>
+                    <button class="profile-tab" data-tab="education" style="background: none; border: none; padding: 12px 4px; font-size: 14px; font-weight: 600; color: var(--color-gray-600); cursor: pointer; position: relative; border-bottom: 3px solid transparent; transition: all 0.2s;">
+                        Education & skills
+                    </button>
+                    <button class="profile-tab" data-tab="experience" style="background: none; border: none; padding: 12px 4px; font-size: 14px; font-weight: 600; color: var(--color-gray-600); cursor: pointer; position: relative; border-bottom: 3px solid transparent; transition: all 0.2s;">
+                        Experience
+                    </button>
+                </div>
+
+                <!-- Tab Content -->
+                <div class="profile-tab-content">
+                    <!-- Basic Info Tab -->
+                    <div id="basic-info-tab" class="tab-panel active" style="padding-top: 24px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                            <h3 style="font-size: 18px; font-weight: 700; color: var(--color-gray-800);">Basic Details</h3>
+                            <button class="btn-edit-icon" onclick="openEditBasicInfo()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px;">
+                            <div class="detail-item">
+                                <span class="detail-label">First name</span>
+                                <span class="detail-value" id="profile-first-name">Dave</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Last name</span>
+                                <span class="detail-value" id="profile-last-name">Richards</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Email ID</span>
+                                <span class="detail-value" id="profile-email-detail">dave@mail.com</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Year of birth</span>
+                                <span class="detail-value" id="profile-yob">1995</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Gender</span>
+                                <span class="detail-value" id="profile-gender">Male</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Phone number</span>
+                                <span class="detail-value" id="profile-phone-detail">+91 8332883854</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Alternate Phone no.</span>
+                                <span class="detail-value" id="profile-alt-phone">-</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Domicile state</span>
+                                <span class="detail-value" id="profile-state">Select an option</span>
+                            </div>
+                            <div class="detail-item" style="grid-column: span 2;">
+                                <span class="detail-label">Address</span>
+                                <span class="detail-value" id="profile-address-detail">Enter here</span>
+                            </div>
+                            <div class="detail-item" style="grid-column: span 2;">
+                                <span class="detail-label">Pincode</span>
+                                <span class="detail-value" id="profile-pincode">Enter here</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Domicile country</span>
+                                <span class="detail-value" id="profile-country">Select an option</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Education & Skills Tab -->
+                    <div id="education-tab" class="tab-panel" style="padding-top: 24px; display: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                            <h3 style="font-size: 18px; font-weight: 700; color: var(--color-gray-800);">Education Details</h3>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 40px;">
+                            <div class="detail-item">
+                                <span class="detail-label">School / College</span>
+                                <span class="detail-value" id="profile-school">e.g. Lincoln College</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Course</span>
+                                <span class="detail-value" id="profile-course">e.g. Computer science engineering</span>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                            <h3 style="font-size: 18px; font-weight: 700; color: var(--color-gray-800);">Skills & Projects</h3>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">Skills</span>
+                            <span class="detail-value" id="profile-skills">Enter here</span>
+                        </div>
+                    </div>
+
+                    <!-- Experience Tab -->
+                    <div id="experience-tab" class="tab-panel" style="padding-top: 24px; display: none;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                            <h3 style="font-size: 18px; font-weight: 700; color: var(--color-gray-800);">Work Experience</h3>
+                        </div>
+
+                        <div class="detail-item">
+                            <span class="detail-label">Experience</span>
+                            <span class="detail-value" id="profile-experience">Enter here</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Basic Info Modal -->
+    <div id="edit-basic-modal" class="modal">
+        <div class="modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit Basic Details</h3>
+                <button class="modal-close" onclick="closeEditBasicModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-basic-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="edit-basic-firstName">First Name *</label>
+                            <input type="text" class="form-input" id="edit-basic-firstName" placeholder="e.g. John" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-basic-lastName">Last Name *</label>
+                            <input type="text" class="form-input" id="edit-basic-lastName" placeholder="e.g. Doe" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-basic-email">Email ID *</label>
+                        <input type="email" class="form-input" id="edit-basic-email" placeholder="e.g. somebody@mail.com" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="edit-basic-yob">Year of birth *</label>
+                            <select class="form-select" id="edit-basic-yob" required>
+                                <option value="">YYYY</option>
+                                <option value="2000">2000</option>
+                                <option value="1999">1999</option>
+                                <option value="1998">1998</option>
+                                <option value="1997">1997</option>
+                                <option value="1996">1996</option>
+                                <option value="1995">1995</option>
+                                <option value="1994">1994</option>
+                                <option value="1993">1993</option>
+                                <option value="1992">1992</option>
+                                <option value="1991">1991</option>
+                                <option value="1990">1990</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-basic-gender">Gender *</label>
+                            <select class="form-select" id="edit-basic-gender" required>
+                                <option value="">Select an option</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="edit-basic-phone">Phone number *</label>
+                            <input type="tel" class="form-input" id="edit-basic-phone" placeholder="8332883854" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-basic-altPhone">Alternate Phone no.</label>
+                            <input type="tel" class="form-input" id="edit-basic-altPhone" placeholder="e.g. 9876543210">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="edit-basic-address">Address</label>
+                            <textarea class="form-textarea" id="edit-basic-address" placeholder="Enter here" style="min-height: 80px;"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-basic-pincode">Pincode</label>
+                            <input type="text" class="form-input" id="edit-basic-pincode" placeholder="Enter here">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="edit-basic-state">Domicile state *</label>
+                            <select class="form-select" id="edit-basic-state" required>
+                                <option value="">Select an option</option>
+                                <option value="Maharashtra">Maharashtra</option>
+                                <option value="Delhi">Delhi</option>
+                                <option value="Karnataka">Karnataka</option>
+                                <option value="Tamil Nadu">Tamil Nadu</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-basic-country">Domicile country *</label>
+                            <select class="form-select" id="edit-basic-country" required>
+                                <option value="">Select an option</option>
+                                <option value="India">India</option>
+                                <option value="USA">USA</option>
+                                <option value="UK">UK</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeEditBasicModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveBasicInfo()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Edit User</h3>
+                <button class="modal-close" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="edit-user-form">
+                    <input type="hidden" id="edit-user-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="edit-firstName">First Name *</label>
+                            <input type="text" class="form-input" id="edit-firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-lastName">Last Name *</label>
+                            <input type="text" class="form-input" id="edit-lastName" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-email">Email *</label>
+                        <input type="email" class="form-input" id="edit-email" required>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="edit-phone">Phone *</label>
+                            <input type="tel" class="form-input" id="edit-phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="edit-role">Role *</label>
+                            <select class="form-select" id="edit-role" required>
+                                <option value="Admin">Admin</option>
+                                <option value="Manager">Manager</option>
+                                <option value="Developer">Developer</option>
+                                <option value="Designer">Designer</option>
+                                <option value="User">User</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-status">Status *</label>
+                        <select class="form-select" id="edit-status" required>
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="edit-address">Address</label>
+                        <textarea class="form-textarea" id="edit-address"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="saveEditUser()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Confirm Delete</h3>
+                <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this user? This action cannot be undone.</p>
+                <input type="hidden" id="delete-user-id">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="confirmDelete()">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
